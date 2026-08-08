@@ -1,0 +1,2167 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Jadwal Piket Guru</title>
+
+<!-- ============ PWA META ============ -->
+<meta name="theme-color" content="#0f766e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Piket Guru">
+<link rel="manifest" id="manifest-link">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%230f766e'/%3E%3Crect x='48' y='44' width='96' height='116' rx='10' fill='white'/%3E%3Crect x='72' y='34' width='48' height='18' rx='5' fill='%23134e4a'/%3E%3Cline x1='64' y1='82' x2='128' y2='82' stroke='%230f766e' stroke-width='7' stroke-linecap='round'/%3E%3Cline x1='64' y1='106' x2='128' y2='106' stroke='%230f766e' stroke-width='7' stroke-linecap='round'/%3E%3Cline x1='64' y1='130' x2='100' y2='130' stroke='%230f766e' stroke-width='7' stroke-linecap='round'/%3E%3C/svg%3E">
+
+<style>
+/* ============================================================
+   DESIGN TOKENS
+   Palet warna: teal/emerald (tema edukasi) + amber accent
+   ============================================================ */
+:root {
+  --bg: #f4f7f6;
+  --bg-grad: radial-gradient(ellipse 80% 60% at 20% 0%, #ecfdf5 0%, transparent 60%),
+             radial-gradient(ellipse 70% 50% at 90% 10%, #fef3c7 0%, transparent 55%),
+             linear-gradient(180deg, #f8fafc 0%, #f1f5f4 100%);
+  --surface: #ffffff;
+  --surface-2: #f8fafc;
+  --surface-3: #f1f5f9;
+  --primary: #0f766e;
+  --primary-light: #14b8a6;
+  --primary-lighter: #5eead4;
+  --primary-dark: #134e4a;
+  --primary-soft: #ccfbf1;
+  --primary-glow: rgba(20, 184, 166, 0.22);
+  --accent: #f59e0b;
+  --accent-light: #fef3c7;
+  --accent-dark: #b45309;
+  --danger: #dc2626;
+  --danger-light: #fee2e2;
+  --success: #16a34a;
+  --success-light: #dcfce7;
+  --warning: #d97706;
+  --text: #0f172a;
+  --text-muted: #475569;
+  --text-soft: #94a3b8;
+  --border: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow: 0 4px 16px rgba(15, 118, 110, 0.08);
+  --shadow-md: 0 8px 24px rgba(15, 118, 110, 0.10);
+  --shadow-lg: 0 20px 48px rgba(15, 118, 110, 0.16);
+  --radius-sm: 8px;
+  --radius: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 28px;
+  --transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-slow: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  --header-h: 64px;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  min-height: 100vh;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  background: var(--bg-grad);
+  background-attachment: fixed;
+  color: var(--text);
+  font-size: 15px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* ============================================================
+   HEADER
+   ============================================================ */
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: saturate(180%) blur(14px);
+  -webkit-backdrop-filter: saturate(180%) blur(14px);
+  border-bottom: 1px solid var(--border);
+  padding-top: env(safe-area-inset-top);
+}
+.header-inner {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 12px 20px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.logo {
+  width: 42px; height: 42px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+  display: grid; place-items: center;
+  box-shadow: 0 4px 14px var(--primary-glow);
+  flex-shrink: 0;
+}
+.logo svg { width: 24px; height: 24px; }
+.brand { flex: 1; min-width: 0; }
+.brand h1 {
+  font-size: 17px; font-weight: 700; letter-spacing: -0.01em;
+  color: var(--primary-dark);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.brand p {
+  font-size: 11px; color: var(--text-muted);
+  font-weight: 500; letter-spacing: 0.02em;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.icon-btn {
+  width: 40px; height: 40px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  display: grid; place-items: center;
+  cursor: pointer;
+  color: var(--text-muted);
+  transition: var(--transition);
+  flex-shrink: 0;
+}
+.icon-btn:hover { color: var(--primary); border-color: var(--primary-light); background: var(--primary-soft); }
+.icon-btn:active { transform: scale(0.94); }
+.icon-btn svg { width: 18px; height: 18px; }
+
+/* ============================================================
+   TABS
+   ============================================================ */
+.tabs {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 16px 20px 0;
+  display: flex;
+  gap: 6px;
+  background: transparent;
+}
+.tab {
+  flex: 1;
+  padding: 11px 14px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: 10px 10px 0 0;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-muted);
+  transition: var(--transition);
+  display: flex; align-items: center; justify-content: center;
+  gap: 8px;
+  border-bottom: none;
+  position: relative;
+  top: 1px;
+}
+.tab:hover { color: var(--primary); background: var(--primary-soft); }
+.tab.active {
+  background: var(--surface);
+  color: var(--primary-dark);
+  border-color: var(--border);
+  box-shadow: 0 -2px 8px rgba(15, 118, 110, 0.06);
+}
+.tab.active::after {
+  content: '';
+  position: absolute;
+  bottom: -1px; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--primary), var(--primary-light));
+  border-radius: 3px 3px 0 0;
+}
+.tab svg { width: 16px; height: 16px; }
+
+/* ============================================================
+   MAIN
+   ============================================================ */
+main {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 20px 60px;
+}
+.view { display: none; animation: fadeUp 0.4s ease both; }
+.view.active { display: block; }
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ============================================================
+   CARDS & SECTIONS
+   ============================================================ */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  box-shadow: var(--shadow-sm);
+  margin-top: 16px;
+}
+.card-header {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; margin-bottom: 16px; flex-wrap: wrap;
+}
+.card-title {
+  font-size: 16px; font-weight: 700;
+  color: var(--primary-dark); letter-spacing: -0.01em;
+  display: flex; align-items: center; gap: 8px;
+}
+.card-title svg { width: 18px; height: 18px; color: var(--primary); }
+
+/* Stat cards */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-top: 16px;
+}
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+  position: relative;
+  overflow: hidden;
+}
+.stat-card::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  background: linear-gradient(90deg, var(--primary), var(--primary-light));
+}
+.stat-card.amber::before { background: linear-gradient(90deg, var(--accent), #fbbf24); }
+.stat-card.rose::before { background: linear-gradient(90deg, #f43f5e, #fb7185); }
+.stat-card.violet::before { background: linear-gradient(90deg, #7c3aed, #a78bfa); }
+.stat-label {
+  font-size: 11px; font-weight: 600; color: var(--text-muted);
+  text-transform: uppercase; letter-spacing: 0.05em;
+}
+.stat-value {
+  font-size: 26px; font-weight: 800; color: var(--text);
+  letter-spacing: -0.03em; margin-top: 2px;
+  font-variant-numeric: tabular-nums;
+}
+.stat-sub { font-size: 11px; color: var(--text-soft); margin-top: 2px; }
+
+/* ============================================================
+   FORMS
+   ============================================================ */
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+@media (min-width: 640px) {
+  .form-row.two { grid-template-columns: 1fr 140px auto; align-items: end; }
+}
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field label {
+  font-size: 12px; font-weight: 600; color: var(--text-muted);
+  letter-spacing: 0.02em;
+}
+.input, .select {
+  padding: 11px 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  font-family: inherit;
+  background: var(--surface);
+  color: var(--text);
+  transition: var(--transition);
+  width: 100%;
+}
+.input:focus, .select:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-glow);
+}
+.input::placeholder { color: var(--text-soft); }
+
+/* Buttons */
+.btn {
+  padding: 11px 18px;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: var(--transition);
+  display: inline-flex; align-items: center; justify-content: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+.btn svg { width: 16px; height: 16px; }
+.btn-primary {
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+  color: white;
+  box-shadow: 0 4px 12px var(--primary-glow);
+}
+.btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 18px var(--primary-glow); }
+.btn-primary:active { transform: translateY(0); }
+.btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+.btn-accent {
+  background: linear-gradient(135deg, var(--accent) 0%, var(--accent-dark) 100%);
+  color: white;
+  box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+}
+.btn-accent:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(245, 158, 11, 0.4); }
+.btn-ghost {
+  background: var(--surface);
+  color: var(--text-muted);
+  border: 1px solid var(--border-strong);
+}
+.btn-ghost:hover { color: var(--primary); border-color: var(--primary-light); background: var(--primary-soft); }
+.btn-danger {
+  background: var(--danger-light);
+  color: var(--danger);
+  border: 1px solid #fecaca;
+}
+.btn-danger:hover { background: var(--danger); color: white; }
+.btn-sm { padding: 7px 12px; font-size: 12px; border-radius: 7px; }
+.btn-icon { padding: 8px; width: 32px; height: 32px; }
+.btn-icon svg { width: 14px; height: 14px; }
+
+/* ============================================================
+   TEACHER LIST
+   ============================================================ */
+.teacher-list { display: flex; flex-direction: column; gap: 10px; }
+.teacher-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  transition: var(--transition);
+}
+.teacher-item:hover { border-color: var(--primary-light); box-shadow: var(--shadow); transform: translateX(2px); }
+.teacher-avatar {
+  width: 42px; height: 42px;
+  border-radius: 12px;
+  display: grid; place-items: center;
+  font-weight: 700; font-size: 16px;
+  color: white;
+  flex-shrink: 0;
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+}
+.teacher-info { flex: 1; min-width: 0; }
+.teacher-name { font-weight: 600; font-size: 15px; color: var(--text); }
+.teacher-meta { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+.hours-badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 8px;
+  background: var(--accent-light);
+  color: var(--accent-dark);
+  border-radius: 6px;
+  font-size: 11px; font-weight: 700;
+  margin-left: 6px;
+}
+.teacher-actions { display: flex; gap: 6px; }
+
+/* ============================================================
+   SCHEDULE
+   ============================================================ */
+.schedule-toolbar {
+  display: flex; flex-wrap: wrap; gap: 12px; align-items: end;
+  justify-content: space-between;
+}
+.toolbar-left { display: flex; gap: 12px; flex-wrap: wrap; align-items: end; }
+.toolbar-right { display: flex; gap: 8px; flex-wrap: wrap; }
+.toolbar-info {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 12px; color: var(--text-muted);
+}
+.toolbar-info .dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--success);
+  box-shadow: 0 0 0 3px var(--success-light);
+}
+
+.schedule-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+  margin-top: 18px;
+}
+@media (min-width: 720px) {
+  .schedule-grid { grid-template-columns: repeat(5, 1fr); }
+}
+.day-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+.day-header {
+  padding: 12px 14px;
+  background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%);
+  color: white;
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0.01em;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.day-header .day-num {
+  font-size: 11px; opacity: 0.7; font-weight: 500;
+}
+.session-row {
+  padding: 12px 14px;
+  border-top: 1px solid var(--border);
+  display: flex; flex-direction: column; gap: 6px;
+}
+.session-row:first-child { border-top: none; }
+.session-label {
+  font-size: 11px; font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase; letter-spacing: 0.06em;
+  display: flex; align-items: center; gap: 5px;
+}
+.session-label svg { width: 12px; height: 12px; }
+.session-label.pagi svg { color: var(--accent); }
+.session-label.siang svg { color: #7c3aed; }
+.teacher-chip {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 8px 11px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 13px; font-weight: 600;
+  color: var(--text);
+}
+.chip-avatar {
+  width: 22px; height: 22px;
+  border-radius: 6px;
+  display: grid; place-items: center;
+  font-size: 10px; font-weight: 700; color: white;
+  flex-shrink: 0;
+}
+.empty-slot {
+  padding: 8px 11px;
+  border: 1px dashed var(--border-strong);
+  border-radius: 8px;
+  font-size: 12px;
+  color: var(--text-soft);
+  text-align: center;
+  font-style: italic;
+}
+
+/* Today Card (In-App Notification) */
+.today-card {
+  background: linear-gradient(135deg, var(--primary-soft) 0%, var(--surface) 50%);
+  border: 1px solid var(--primary-lighter);
+}
+.today-content {
+  display: flex; flex-direction: column; gap: 10px;
+}
+.today-row {
+  display: flex; align-items: center; gap: 10px;
+  flex-wrap: wrap;
+}
+.today-row .session-label { min-width: 50px; }
+
+/* Distribution stats */
+.dist-list { display: flex; flex-direction: column; gap: 8px; }
+.dist-row {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 12px;
+  background: var(--surface-2);
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+}
+.dist-name { font-weight: 600; }
+.dist-bar-wrap {
+  grid-column: 1 / -1;
+  height: 6px;
+  background: var(--surface-3);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.dist-bar {
+  height: 100%;
+  background: linear-gradient(90deg, var(--primary-light), var(--primary));
+  border-radius: 3px;
+  transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.dist-meta {
+  font-size: 11px; color: var(--text-muted);
+  display: flex; gap: 8px;
+}
+.dist-meta span { font-weight: 600; }
+
+/* ============================================================
+   EMPTY STATE
+   ============================================================ */
+.empty-state {
+  text-align: center;
+  padding: 40px 20px;
+  color: var(--text-muted);
+}
+.empty-state svg { width: 64px; height: 64px; color: var(--text-soft); margin-bottom: 12px; }
+.empty-state h3 { font-size: 16px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+.empty-state p { font-size: 13px; }
+
+/* ============================================================
+   MODAL
+   ============================================================ */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(15, 23, 42, 0.5);
+  backdrop-filter: blur(4px);
+  display: none;
+  align-items: center; justify-content: center;
+  z-index: 100;
+  padding: 16px;
+  animation: fadeIn 0.2s ease;
+}
+.modal-overlay.show { display: flex; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+.modal {
+  background: var(--surface);
+  border-radius: var(--radius-xl);
+  padding: 24px;
+  max-width: 440px;
+  width: 100%;
+  box-shadow: var(--shadow-lg);
+  animation: scaleIn 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  max-height: 90vh;
+  overflow-y: auto;
+}
+@keyframes scaleIn {
+  from { opacity: 0; transform: scale(0.92) translateY(20px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+.modal h3 {
+  font-size: 18px; font-weight: 700; color: var(--primary-dark);
+  margin-bottom: 4px; letter-spacing: -0.01em;
+}
+.modal p { font-size: 13px; color: var(--text-muted); margin-bottom: 16px; }
+.modal-actions {
+  display: flex; gap: 8px; justify-content: flex-end;
+  margin-top: 20px;
+}
+
+/* Settings modal */
+.settings-row { margin-bottom: 14px; }
+.settings-row label {
+  display: block; font-size: 12px; font-weight: 600;
+  color: var(--text-muted); margin-bottom: 5px;
+}
+.settings-row .help {
+  font-size: 11px; color: var(--text-soft); margin-top: 4px;
+  line-height: 1.5;
+}
+.settings-row .help code {
+  background: var(--surface-3);
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-size: 11px;
+  color: var(--primary-dark);
+}
+.data-source-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 11px; font-weight: 600;
+  background: var(--success-light); color: var(--success);
+}
+.data-source-badge.local { background: var(--accent-light); color: var(--accent-dark); }
+.data-source-badge svg { width: 10px; height: 10px; }
+
+/* ============================================================
+   LOADING & TOAST
+   ============================================================ */
+.loading-overlay {
+  position: fixed; inset: 0;
+  background: rgba(244, 247, 246, 0.85);
+  backdrop-filter: blur(6px);
+  display: none;
+  align-items: center; justify-content: center;
+  z-index: 200;
+  flex-direction: column;
+  gap: 16px;
+}
+.loading-overlay.show { display: flex; }
+.spinner {
+  width: 48px; height: 48px;
+  border: 4px solid var(--primary-soft);
+  border-top-color: var(--primary);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.loading-text { font-size: 14px; color: var(--text-muted); font-weight: 500; }
+
+.toast-container {
+  position: fixed;
+  bottom: 20px; left: 50%;
+  transform: translateX(-50%);
+  z-index: 300;
+  display: flex; flex-direction: column; gap: 8px;
+  width: calc(100% - 32px);
+  max-width: 380px;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.toast {
+  background: var(--text);
+  color: white;
+  padding: 12px 16px;
+  border-radius: var(--radius);
+  font-size: 13px; font-weight: 500;
+  box-shadow: var(--shadow-lg);
+  display: flex; align-items: center; gap: 10px;
+  animation: toastIn 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.toast.success { background: var(--success); }
+.toast.error { background: var(--danger); }
+.toast.warning { background: var(--accent-dark); }
+.toast svg { width: 16px; height: 16px; flex-shrink: 0; }
+@keyframes toastIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.toast.out { animation: toastOut 0.3s ease forwards; }
+@keyframes toastOut {
+  to { opacity: 0; transform: translateY(20px); }
+}
+
+/* Inline loading */
+.inline-loading {
+  display: inline-block;
+  width: 14px; height: 14px;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.6s linear infinite;
+}
+
+/* ============================================================
+   INSTALL PROMPT
+   ============================================================ */
+.install-banner {
+  position: fixed;
+  bottom: 16px; left: 16px; right: 16px;
+  max-width: 420px;
+  margin: 0 auto;
+  background: var(--primary-dark);
+  color: white;
+  padding: 14px 16px;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-lg);
+  display: none;
+  align-items: center; gap: 12px;
+  z-index: 90;
+  animation: toastIn 0.4s ease;
+}
+.install-banner.show { display: flex; }
+.install-banner .info { flex: 1; }
+.install-banner h4 { font-size: 14px; font-weight: 700; margin-bottom: 2px; }
+.install-banner p { font-size: 12px; opacity: 0.85; }
+.install-banner button {
+  background: white; color: var(--primary-dark);
+  border: none; padding: 8px 14px;
+  border-radius: 8px; font-weight: 700; font-size: 12px;
+  cursor: pointer;
+}
+.install-banner .close {
+  background: transparent; color: white; padding: 4px;
+  width: 28px; height: 28px;
+}
+
+/* ============================================================
+   SCROLLBAR
+   ============================================================ */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-soft); }
+
+/* Reduce motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+</style>
+</head>
+<body>
+
+<!-- ============ HEADER ============ -->
+<header class="app-header">
+  <div class="header-inner">
+    <div class="logo" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="5" y="4" width="14" height="18" rx="2"/>
+        <path d="M9 2h6v4H9z"/>
+        <path d="M9 12h6M9 16h4"/>
+      </svg>
+    </div>
+    <div class="brand">
+      <h1>Jadwal Piket Guru</h1>
+      <p id="brandSub">Distribusi adil & merata</p>
+    </div>
+    <button class="icon-btn" id="refreshBtn" title="Muat ulang data" aria-label="Refresh">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M23 4v6h-6M1 20v-6h6"/>
+        <path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/>
+      </svg>
+    </button>
+    <button class="icon-btn" id="settingsBtn" title="Pengaturan" aria-label="Pengaturan">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="3"/>
+        <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 11-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 110-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 110 4h-.09a1.65 1.65 0 00-1.51 1z"/>
+      </svg>
+    </button>
+  </div>
+</header>
+
+<!-- ============ TABS ============ -->
+<nav class="tabs" role="tablist">
+  <button class="tab active" data-tab="teachers" role="tab">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/>
+      <circle cx="9" cy="7" r="4"/>
+      <path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/>
+    </svg>
+    Data Guru
+  </button>
+  <button class="tab" data-tab="schedule" role="tab">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="4" width="18" height="18" rx="2"/>
+      <path d="M16 2v4M8 2v4M3 10h18"/>
+    </svg>
+    Jadwal Piket
+  </button>
+</nav>
+
+<!-- ============ MAIN ============ -->
+<main>
+
+  <!-- =============== TAB: DATA GURU =============== -->
+  <section class="view active" id="view-teachers">
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Total Guru</div>
+        <div class="stat-value" id="statTotalGuru">0</div>
+        <div class="stat-sub">terdaftar di sistem</div>
+      </div>
+      <div class="stat-card amber">
+        <div class="stat-label">Total Jam Mengajar</div>
+        <div class="stat-value" id="statTotalJam">0</div>
+        <div class="stat-sub">jam/minggu</div>
+      </div>
+      <div class="stat-card violet">
+        <div class="stat-label">Rata-rata Jam</div>
+        <div class="stat-value" id="statAvgJam">0</div>
+        <div class="stat-sub">per guru</div>
+      </div>
+      <div class="stat-card rose">
+        <div class="stat-label">Slot Piket/Minggu</div>
+        <div class="stat-value" id="statSlotPiket">10</div>
+        <div class="stat-sub">5 hari × 2 sesi</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2"/>
+            <circle cx="9" cy="7" r="4"/>
+            <path d="M19 8v6M22 11h-6"/>
+          </svg>
+          Tambah Guru Baru
+        </div>
+      </div>
+      <form id="addTeacherForm" class="form-row two">
+        <div class="field">
+          <label for="inputNama">Nama Guru</label>
+          <input type="text" id="inputNama" class="input" placeholder="cth. Budi Santoso, S.Pd." required maxlength="50">
+        </div>
+        <div class="field">
+          <label for="inputJam">Jam Mengajar</label>
+          <input type="number" id="inputJam" class="input" placeholder="cth. 24" min="0" max="60" required>
+        </div>
+        <button type="submit" class="btn btn-primary">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 5v14M5 12h14"/>
+          </svg>
+          Tambah
+        </button>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/>
+            <circle cx="9" cy="7" r="4"/>
+            <path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/>
+          </svg>
+          Daftar Guru
+        </div>
+        <span id="dataSourceBadge" class="data-source-badge local">
+          <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="6"/></svg>
+          LocalStorage
+        </span>
+      </div>
+      <div id="teacherList" class="teacher-list"></div>
+    </div>
+  </section>
+
+  <!-- =============== TAB: JADWAL =============== -->
+  <section class="view" id="view-schedule">
+
+    <!-- In-App Notification: Piket Hari Ini -->
+    <div class="card today-card" id="todayCard" style="display:none;">
+      <div class="card-header">
+        <div class="card-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/>
+            <polyline points="12 6 12 12 16 14"/>
+          </svg>
+          Piket Hari Ini
+        </div>
+        <span class="data-source-badge">
+          <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="6"/></svg>
+          Live
+        </span>
+      </div>
+      <div id="todayScheduleContent" class="today-content"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+          </svg>
+          Generator Jadwal Piket
+        </div>
+      </div>
+      <div class="schedule-toolbar">
+        <div class="toolbar-left">
+          <div class="field">
+            <label for="inputSesi">Sesi per Hari</label>
+            <select id="inputSesi" class="select">
+              <option value="1">1 sesi</option>
+              <option value="2" selected>2 sesi (Pagi & Siang)</option>
+              <option value="3">3 sesi</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="inputPicketPer">Guru per Sesi</label>
+            <select id="inputPicketPer" class="select">
+              <option value="1" selected>1 guru</option>
+              <option value="2">2 guru</option>
+            </select>
+          </div>
+        </div>
+        <div class="toolbar-right">
+          <button class="btn btn-ghost btn-sm" id="exportCsvBtn" title="Export ke CSV">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            CSV
+          </button>
+          <button class="btn btn-ghost btn-sm" id="shareBtn" title="Share ke WhatsApp">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="18" cy="5" r="3"/>
+              <circle cx="6" cy="12" r="3"/>
+              <circle cx="18" cy="19" r="3"/>
+              <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/>
+              <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+            </svg>
+            Share
+          </button>
+          <button class="btn btn-accent" id="generateBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+            </svg>
+            Generate
+          </button>
+        </div>
+      </div>
+      <div class="toolbar-info" style="margin-top:14px;">
+        <span class="dot"></span>
+        <span id="lastGenerated">Belum ada jadwal yang dibuat</span>
+      </div>
+    </div>
+
+    <div id="scheduleContainer"></div>
+
+    <div class="card" id="distCard" style="display:none;">
+      <div class="card-header">
+        <div class="card-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="20" x2="18" y2="10"/>
+            <line x1="12" y1="20" x2="12" y2="4"/>
+            <line x1="6" y1="20" x2="6" y2="14"/>
+          </svg>
+          Distribusi Piket per Guru
+        </div>
+      </div>
+      <div id="distList" class="dist-list"></div>
+    </div>
+
+  </section>
+</main>
+
+<!-- ============ MODAL: EDIT GURU ============ -->
+<div class="modal-overlay" id="editModal" role="dialog" aria-modal="true">
+  <div class="modal">
+    <h3>Edit Guru</h3>
+    <p>Ubah nama atau jam mengajar guru.</p>
+    <div class="form-row">
+      <div class="field">
+        <label for="editNama">Nama Guru</label>
+        <input type="text" id="editNama" class="input" maxlength="50">
+      </div>
+      <div class="field">
+        <label for="editJam">Jam Mengajar per Minggu</label>
+        <input type="number" id="editJam" class="input" min="0" max="60">
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="editCancel">Batal</button>
+      <button class="btn btn-primary" id="editSave">Simpan Perubahan</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MODAL: SETTINGS ============ -->
+<div class="modal-overlay" id="settingsModal" role="dialog" aria-modal="true">
+  <div class="modal">
+    <h3>Pengaturan Integrasi</h3>
+    <p>Konfigurasi Google Sheets via Apps Script. Kosongkan untuk mode lokal (localStorage).</p>
+
+    <div class="settings-row">
+      <label for="cfgUrl">URL Apps Script (Web App)</label>
+      <input type="url" id="cfgUrl" class="input" placeholder="https://script.google.com/macros/s/.../exec">
+      <div class="help">Deploy Apps Script sebagai <strong>Web App</strong> dengan akses <code>Anyone</code>. Endpoint ini menangani <code>GET</code> (baca) & <code>POST</code> (tulis).</div>
+    </div>
+
+    <div class="settings-row">
+      <label for="cfgSheetId">Sheet ID (opsional, untuk fallback API Key)</label>
+      <input type="text" id="cfgSheetId" class="input" placeholder="1AbC...xyz">
+      <div class="help">ID dari URL spreadsheet: <code>docs.google.com/spreadsheets/d/<strong>SHEET_ID</strong>/edit</code></div>
+    </div>
+
+    <div class="settings-row">
+      <label for="cfgApiKey">Google API Key (opsional, fallback baca)</label>
+      <input type="text" id="cfgApiKey" class="input" placeholder="AIzaSy...">
+      <div class="help">Dari Google Cloud Console → APIs & Services → Credentials. Aktifkan <strong>Google Sheets API v4</strong>.</div>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="cfgClear">Hapus Konfig</button>
+      <button class="btn btn-primary" id="cfgSave">Simpan & Reload</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ LOADING ============ -->
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="spinner"></div>
+  <div class="loading-text" id="loadingText">Memuat data...</div>
+</div>
+
+<!-- ============ TOAST CONTAINER ============ -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- ============ INSTALL BANNER ============ -->
+<div class="install-banner" id="installBanner">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="24" height="24">
+    <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/>
+  </svg>
+  <div class="info">
+    <h4>Install Aplikasi</h4>
+    <p>Akses cepat dari home screen, bekerja offline.</p>
+  </div>
+  <button id="installBtn">Install</button>
+  <button class="close" id="installClose">×</button>
+</div>
+
+<script>
+/* ============================================================
+   APLIKASI JADWAL PIKET GURU
+   ============================================================
+   
+   ────────────────────────────────────────────────────────────
+   CARA PENYIAPAN GOOGLE SHEETS + APPS SCRIPT
+   ────────────────────────────────────────────────────────────
+   
+   1. Buat Google Sheets baru. Tambahkan 2 sheet (tab):
+      
+      Sheet 1: "Guru"
+      Kolom A: Nama        | Kolom B: JamMengajar
+      (baris 1 = header)
+      
+      Sheet 2: "Jadwal"
+      Kolom A: Hari  | Kolom B: Sesi  | Kolom C: NamaGuru
+      (baris 1 = header)
+   
+   2. Buka menu Extensions → Apps Script. Hapus kode default
+      dan tempel kode berikut:
+      
+      ┌──────────────────────────────────────────────────┐
+      │ const SHEET_ID = 'PASTE_SHEET_ID_DI_SINI';       │
+      │                                                  │
+      │ function doGet(e) {                              │
+      │   const action = (e.parameter.action || '');     │
+      │   const ss = SpreadsheetApp.openById(SHEET_ID);  │
+      │   if (action === 'getTeachers') {                │
+      │     const s = ss.getSheetByName('Guru');         │
+      │     const v = s.getDataRange().getValues();      │
+      │     const t = [];                                │
+      │     for (let i = 1; i < v.length; i++)           │
+      │       if (v[i][0]) t.push({                      │
+      │         nama: v[i][0],                           │
+      │         jamMengajar: Number(v[i][1]) || 0        │
+      │       });                                        │
+      │     return json({ success: true, teachers: t }); │
+      │   }                                              │
+      │   if (action === 'getSchedule') {                │
+      │     const s = ss.getSheetByName('Jadwal');       │
+      │     const v = s.getDataRange().getValues();      │
+      │     const sch = [];                              │
+      │     for (let i = 1; i < v.length; i++)           │
+      │       if (v[i][0]) sch.push({                    │
+      │         hari: v[i][0], sesi: v[i][1],            │
+      │         namaGuru: v[i][2]                        │
+      │       });                                        │
+      │     return json({ success: true, schedule: sch});│
+      │   }                                              │
+      │   return json({ success: false });               │
+      │ }                                                │
+      │                                                  │
+      │ function doPost(e) {                             │
+      │   const b = JSON.parse(e.postData.contents);     │
+      │   const ss = SpreadsheetApp.openById(SHEET_ID);  │
+      │   if (b.action === 'addTeacher') {               │
+      │     ss.getSheetByName('Guru')                    │
+      │       .appendRow([b.data.nama, b.data.jamMengajar]);│
+      │     return json({ success: true });              │
+      │   }                                              │
+      │   if (b.action === 'updateTeacher') {            │
+      │     const s = ss.getSheetByName('Guru');         │
+      │     const v = s.getDataRange().getValues();      │
+      │     for (let i = 1; i < v.length; i++)           │
+      │       if (v[i][0] === b.data.oldNama) {          │
+      │         s.getRange(i+1,1).setValue(b.data.nama); │
+      │         s.getRange(i+1,2).setValue(b.data.jamMengajar);│
+      │         break;                                   │
+      │       }                                          │
+      │     return json({ success: true });              │
+      │   }                                              │
+      │   if (b.action === 'deleteTeacher') {            │
+      │     const s = ss.getSheetByName('Guru');         │
+      │     const v = s.getDataRange().getValues();      │
+      │     for (let i = v.length-1; i >= 1; i--)        │
+      │       if (v[i][0] === b.data.nama) s.deleteRow(i+1);│
+      │     return json({ success: true });              │
+      │   }                                              │
+      │   if (b.action === 'saveSchedule') {             │
+      │     const s = ss.getSheetByName('Jadwal');       │
+      │     s.clearContents();                           │
+      │     s.appendRow(['Hari','Sesi','NamaGuru']);     │
+      │     b.data.forEach(r =>                          │
+      │       s.appendRow([r.hari, r.sesi, r.guru]));    │
+      │     return json({ success: true });              │
+      │   }                                              │
+      │   return json({ success: false });               │
+      │ }                                                │
+      │                                                  │
+      │ function json(o) {                               │
+      │   return ContentService                         │
+      │     .createTextOutput(JSON.stringify(o))         │
+      │     .setMimeType(ContentService.MimeType.JSON);  │
+      │ }                                                │
+      └──────────────────────────────────────────────────┘
+   
+   3. Klik Deploy → New deployment → Type: Web app
+      - Execute as: Me
+      - Who has access: Anyone
+      - Klik Deploy, authorize akses
+      - Salin URL Web App (format: .../macros/s/XXX/exec)
+   
+   4. Buka aplikasi ini, klik ikon ⚙️ di kanan atas,
+      paste URL Apps Script ke kolom yang tersedia.
+   
+   5. (Opsional) Untuk fallback baca via API Key:
+      - Google Cloud Console → Enable Google Sheets API v4
+      - Buat API Key (Credentials)
+      - Spreadsheet → Share → Anyone with link can view
+      - Masukkan Sheet ID + API Key di pengaturan
+   
+   ────────────────────────────────────────────────────────────
+   ALGORITMA DISTRIBUSI PIKET
+   ────────────────────────────────────────────────────────────
+   
+   Prinsip: guru dengan jam mengajar TINGGI → frekuensi piket
+   RENDAH (karena beban kerja sudah berat). Sebaliknya, guru
+   dengan jam mengajar RENDAH → frekuensi piket TINGGI.
+   
+   1. Bobot_i = (maxJam + 1) - jam_i   → jam rendah = bobot tinggi
+   2. Kuota_i = round(totalSlot × bobot_i / Σbobot)
+   3. Adjust kuota agar Σkuota = totalSlot
+   4. Greedy weighted round-robin:
+      - Pilih guru dengan rasio (assigned/kuota) TERKECIL
+      - Hindari guru yang sudah piket hari yang sama
+      - Hindari guru yang piket hari sebelumnya (soft constraint)
+   ============================================================ */
+
+
+/* ============================================================
+   KONFIGURASI & STATE GLOBAL
+   ============================================================ */
+const CONFIG_KEY = 'piket_config_v1';
+const TEACHERS_KEY = 'piket_teachers_v1';
+const SCHEDULE_KEY = 'piket_schedule_v1';
+const GENERATED_KEY = 'piket_generated_v1';
+
+let config = { appsScriptUrl: '', sheetId: '', apiKey: '' };
+let teachers = [];
+let schedule = [];
+let lastGenerated = null;
+let editingTeacher = null;
+let deferredPrompt = null;
+
+const AVATAR_COLORS = [
+  '#0f766e', '#0891b2', '#7c3aed', '#c026d3',
+  '#dc2626', '#ea580c', '#d97706', '#ca8a04',
+  '#16a34a', '#059669', '#0d9488', '#9333ea'
+];
+
+const DAYS = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat'];
+const SESSION_NAMES = ['Pagi', 'Siang', 'Sore'];
+
+/* ============================================================
+   UTILITIES
+   ============================================================ */
+function $(sel) { return document.querySelector(sel); }
+function $$(sel) { return document.querySelectorAll(sel); }
+
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = String(str);
+  return div.innerHTML;
+}
+
+function getInitials(name) {
+  const parts = String(name).trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return '?';
+  if (parts.length === 1) return parts[0].substring(0, 2).toUpperCase();
+  return (parts[0][0] + parts[1][0]).toUpperCase();
+}
+
+function getColorForName(name) {
+  let hash = 0;
+  for (let i = 0; i < name.length; i++) hash = name.charCodeAt(i) + ((hash << 5) - hash);
+  return AVATAR_COLORS[Math.abs(hash) % AVATAR_COLORS.length];
+}
+
+function formatDate(d) {
+  if (!d) return null;
+  const dt = new Date(d);
+  return dt.toLocaleString('id-ID', {
+    day: 'numeric', month: 'short', year: 'numeric',
+    hour: '2-digit', minute: '2-digit'
+  });
+}
+
+function getTodayName() {
+  const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+  return days[new Date().getDay()];
+}
+
+function showLoading(text = 'Memuat data...') {
+  $('#loadingText').textContent = text;
+  $('#loadingOverlay').classList.add('show');
+}
+function hideLoading() { $('#loadingOverlay').classList.remove('show'); }
+
+function toast(message, type = 'success', duration = 3000) {
+  const container = $('#toastContainer');
+  const t = document.createElement('div');
+  t.className = `toast ${type}`;
+  const icons = {
+    success: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>',
+    error: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>',
+    warning: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>'
+  };
+  t.innerHTML = `${icons[type] || icons.success}<span>${escapeHtml(message)}</span>`;
+  container.appendChild(t);
+  setTimeout(() => {
+    t.classList.add('out');
+    setTimeout(() => t.remove(), 300);
+  }, duration);
+}
+
+function csvEscape(val) {
+  val = String(val);
+  if (val.includes(',') || val.includes('"') || val.includes('\n')) {
+    return '"' + val.replace(/"/g, '""') + '"';
+  }
+  return val;
+}
+
+/* ============================================================
+   PERSISTENCE LAYER
+   ============================================================ */
+
+function loadConfig() {
+  try {
+    const saved = localStorage.getItem(CONFIG_KEY);
+    if (saved) config = { ...config, ...JSON.parse(saved) };
+  } catch (e) { console.warn('Load config failed', e); }
+}
+
+function saveConfig() {
+  localStorage.setItem(CONFIG_KEY, JSON.stringify(config));
+}
+
+function isSheetsConfigured() {
+  return !!(config.appsScriptUrl && config.appsScriptUrl.startsWith('https://'));
+}
+
+async function fetchTeachers() {
+  if (isSheetsConfigured()) {
+    try {
+      const url = `${config.appsScriptUrl}?action=getTeachers&t=${Date.now()}`;
+      const res = await fetch(url, { method: 'GET' });
+      const data = await res.json();
+      if (data.success && Array.isArray(data.teachers)) return data.teachers;
+      throw new Error(data.error || 'Response tidak valid');
+    } catch (err) {
+      console.error('Apps Script error:', err);
+      toast('Gagal ambil data dari Sheets, gunakan lokal', 'warning');
+      return getLocalTeachers();
+    }
+  }
+  if (config.sheetId && config.apiKey) {
+    try {
+      const url = `https://sheets.googleapis.com/v4/spreadsheets/${config.sheetId}/values/Guru!A2:B?key=${config.apiKey}`;
+      const res = await fetch(url);
+      const data = await res.json();
+      if (data.values) {
+        return data.values
+          .filter(r => r[0])
+          .map(r => ({ nama: r[0], jamMengajar: Number(r[1]) || 0 }));
+      }
+      throw new Error('No data');
+    } catch (err) {
+      console.error('API Key fallback error:', err);
+      toast('Gagal akses Sheets via API Key, gunakan lokal', 'warning');
+      return getLocalTeachers();
+    }
+  }
+  return getLocalTeachers();
+}
+
+function getLocalTeachers() {
+  try { return JSON.parse(localStorage.getItem(TEACHERS_KEY) || '[]'); } 
+  catch { return []; }
+}
+
+function saveLocalTeachers(list) {
+  localStorage.setItem(TEACHERS_KEY, JSON.stringify(list));
+}
+
+async function apiAddTeacher(teacher) {
+  if (isSheetsConfigured()) {
+    const res = await fetch(config.appsScriptUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'addTeacher', data: teacher })
+    });
+    const data = await res.json();
+    if (!data.success) throw new Error(data.error || 'Gagal menambah');
+  } else {
+    const list = getLocalTeachers();
+    list.push(teacher);
+    saveLocalTeachers(list);
+  }
+}
+
+async function apiUpdateTeacher(oldNama, teacher) {
+  if (isSheetsConfigured()) {
+    const res = await fetch(config.appsScriptUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'updateTeacher', data: { oldNama, ...teacher } })
+    });
+    const data = await res.json();
+    if (!data.success) throw new Error(data.error || 'Gagal update');
+  } else {
+    const list = getLocalTeachers();
+    const idx = list.findIndex(t => t.nama === oldNama);
+    if (idx >= 0) { list[idx] = teacher; saveLocalTeachers(list); }
+  }
+}
+
+async function apiDeleteTeacher(nama) {
+  if (isSheetsConfigured()) {
+    const res = await fetch(config.appsScriptUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'deleteTeacher', data: { nama } })
+    });
+    const data = await res.json();
+    if (!data.success) throw new Error(data.error || 'Gagal hapus');
+  } else {
+    const list = getLocalTeachers().filter(t => t.nama !== nama);
+    saveLocalTeachers(list);
+  }
+}
+
+async function apiSaveSchedule(scheduleData) {
+  if (isSheetsConfigured()) {
+    const res = await fetch(config.appsScriptUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'saveSchedule', data: scheduleData })
+    });
+    const data = await res.json();
+    if (!data.success) throw new Error(data.error || 'Gagal simpan jadwal');
+  }
+  localStorage.setItem(SCHEDULE_KEY, JSON.stringify(scheduleData));
+  localStorage.setItem(GENERATED_KEY, new Date().toISOString());
+}
+
+async function fetchSchedule() {
+  if (isSheetsConfigured()) {
+    try {
+      const url = `${config.appsScriptUrl}?action=getSchedule&t=${Date.now()}`;
+      const res = await fetch(url);
+      const data = await res.json();
+      if (data.success && Array.isArray(data.schedule)) return data.schedule;
+    } catch (e) { console.warn(e); }
+  }
+  try { return JSON.parse(localStorage.getItem(SCHEDULE_KEY) || '[]'); } 
+  catch { return []; }
+}
+
+/* ============================================================
+   ALGORITMA DISTRIBUSI PIKET
+   ============================================================ */
+function generateSchedule(teacherList, sessionsPerDay = 2, perSession = 1) {
+  const days = DAYS;
+  const sessions = SESSION_NAMES.slice(0, sessionsPerDay);
+  const totalSlots = days.length * sessions.length * perSession;
+
+  if (teacherList.length === 0) {
+    return { schedule: [], stats: [], days, sessions, error: 'Belum ada guru terdaftar' };
+  }
+
+  const maxHours = Math.max(...teacherList.map(t => t.jamMengajar), 0);
+  const weighted = teacherList.map(t => ({
+    nama: t.nama,
+    jamMengajar: t.jamMengajar,
+    weight: Math.max(1, maxHours - t.jamMengajar + 1),
+    quota: 0,
+    assigned: 0,
+    lastDay: -1
+  }));
+
+  const totalWeight = weighted.reduce((s, t) => s + t.weight, 0);
+
+  weighted.forEach(t => {
+    t.quota = Math.max(1, Math.round((t.weight / totalWeight) * totalSlots));
+  });
+
+  let sum = weighted.reduce((s, t) => s + t.quota, 0);
+  let safety = 100;
+  while (sum > totalSlots && safety-- > 0) {
+    const cands = weighted.filter(t => t.quota > 1);
+    if (!cands.length) break;
+    cands.sort((a, b) => b.quota - a.quota || a.weight - b.weight);
+    cands[0].quota--;
+    sum--;
+  }
+  safety = 100;
+  while (sum < totalSlots && safety-- > 0) {
+    weighted.sort((a, b) => a.quota - b.quota || b.weight - a.weight);
+    weighted[0].quota++;
+    sum++;
+  }
+
+  const slots = [];
+  for (let d = 0; d < days.length; d++) {
+    for (let s = 0; s < sessions.length; s++) {
+      for (let p = 0; p < perSession; p++) {
+        slots.push({
+          hari: days[d], sesi: sessions[s],
+          dayIdx: d, sessionIdx: s, slotIdx: p,
+          guru: []
+        });
+      }
+    }
+  }
+
+  const assignedToday = {};
+
+  for (const slot of slots) {
+    if (!assignedToday[slot.dayIdx]) assignedToday[slot.dayIdx] = new Set();
+
+    for (let pick = 0; pick < 1; pick++) {
+      let candidates = weighted.filter(t =>
+        t.assigned < t.quota &&
+        !assignedToday[slot.dayIdx].has(t.nama)
+      );
+
+      if (candidates.length === 0) {
+        candidates = weighted.filter(t => t.assigned < t.quota);
+      }
+
+      if (candidates.length === 0) {
+        weighted.forEach(t => t.assigned = 0);
+        candidates = weighted.filter(t => !assignedToday[slot.dayIdx].has(t.nama));
+        if (candidates.length === 0) candidates = [...weighted];
+      }
+
+      candidates.sort((a, b) => {
+        const ra = a.assigned / a.quota;
+        const rb = b.assigned / b.quota;
+        if (ra !== rb) return ra - rb;
+        const ad = a.lastDay === -1 ? -10 : a.lastDay;
+        const bd = b.lastDay === -1 ? -10 : b.lastDay;
+        if (ad !== bd) return ad - bd;
+        return b.weight - a.weight;
+      });
+
+      const chosen = candidates[0];
+      slot.guru.push({ nama: chosen.nama, jamMengajar: chosen.jamMengajar });
+      chosen.assigned++;
+      chosen.lastDay = slot.dayIdx;
+      assignedToday[slot.dayIdx].add(chosen.nama);
+    }
+  }
+
+  const stats = weighted.map(t => ({
+    nama: t.nama,
+    jamMengajar: t.jamMengajar,
+    jadwalPiket: t.assigned,
+    kuota: t.quota,
+    weight: t.weight
+  })).sort((a, b) => b.jadwalPiket - a.jadwalPiket);
+
+  const flatSchedule = [];
+  for (const slot of slots) {
+    for (const g of slot.guru) {
+      flatSchedule.push({ hari: slot.hari, sesi: slot.sesi, guru: g.nama, jamMengajar: g.jamMengajar });
+    }
+  }
+
+  return { schedule: flatSchedule, slots, stats, days, sessions };
+}
+
+/* ============================================================
+   EXPORT CSV & SHARE WHATSAPP
+   ============================================================ */
+function exportToCSV() {
+  if (teachers.length === 0 && schedule.length === 0) {
+    toast('Tidak ada data untuk diekspor', 'warning');
+    return;
+  }
+
+  let csv = 'Kategori,Nama/Hari,Sesi/Jam,JamMengajar/Guru\n';
+  
+  teachers.forEach(t => {
+    csv += `Guru,${csvEscape(t.nama)},,${t.jamMengajar}\n`;
+  });
+  
+  csv += '\nKategori,Hari,Sesi,NamaGuru\n';
+  schedule.forEach(s => {
+    csv += `Jadwal,${csvEscape(s.hari)},${csvEscape(s.sesi)},${csvEscape(s.guru)}\n`;
+  });
+
+  const blob = new Blob(["\uFEFF" + csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `Jadwal_Piket_Guru_${new Date().toISOString().split('T')[0]}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  toast('File CSV berhasil diunduh', 'success');
+}
+
+function generateShareText() {
+  let text = "📅 *Jadwal Piket Guru*\n\n";
+  const byDay = {};
+  schedule.forEach(s => {
+    if(!byDay[s.hari]) byDay[s.hari] = {};
+    if(!byDay[s.hari][s.sesi]) byDay[s.hari][s.sesi] = [];
+    byDay[s.hari][s.sesi].push(s.guru);
+  });
+  
+  DAYS.forEach(day => {
+    if(byDay[day]) {
+      text += `*${day}*\n`;
+      Object.keys(byDay[day]).forEach(sesi => {
+        text += `${sesi}: ${byDay[day][sesi].join(', ')}\n`;
+      });
+      text += `\n`;
+    }
+  });
+  return text;
+}
+
+async function shareWhatsApp() {
+  if (schedule.length === 0) {
+    toast('Jadwal belum dibuat', 'warning');
+    return;
+  }
+  const text = generateShareText();
+  
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: 'Jadwal Piket', text });
+      return;
+    } catch(e) {
+      if(e.name === 'AbortError') return;
+    }
+  }
+  try {
+    await navigator.clipboard.writeText(text);
+    toast('Teks jadwal disalin! Silakan paste ke WhatsApp', 'success', 4000);
+  } catch(e) {
+    toast('Gagal menyalin, browser tidak mendukung', 'error');
+  }
+}
+
+/* ============================================================
+   RENDER UI
+   ============================================================ */
+function renderStats() {
+  $('#statTotalGuru').textContent = teachers.length;
+  const totalJam = teachers.reduce((s, t) => s + t.jamMengajar, 0);
+  $('#statTotalJam').textContent = totalJam;
+  $('#statAvgJam').textContent = teachers.length ? (totalJam / teachers.length).toFixed(1) : '0';
+  const sesi = parseInt($('#inputSesi').value) || 2;
+  const perSession = parseInt($('#inputPicketPer').value) || 1;
+  $('#statSlotPiket').textContent = DAYS.length * sesi * perSession;
+}
+
+function renderTeacherList() {
+  const container = $('#teacherList');
+  if (teachers.length === 0) {
+    container.innerHTML = `
+      <div class="empty-state">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/>
+          <circle cx="9" cy="7" r="4"/>
+          <path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/>
+        </svg>
+        <h3>Belum ada guru</h3>
+        <p>Tambahkan guru pertama menggunakan form di atas.</p>
+      </div>`;
+    return;
+  }
+
+  const sorted = [...teachers].sort((a, b) => b.jamMengajar - a.jamMengajar);
+
+  container.innerHTML = sorted.map(t => {
+    const color = getColorForName(t.nama);
+    const initials = getInitials(t.nama);
+    return `
+      <div class="teacher-item" data-nama="${escapeHtml(t.nama)}">
+        <div class="teacher-avatar" style="background: linear-gradient(135deg, ${color}, ${color}cc);">
+          ${escapeHtml(initials)}
+        </div>
+        <div class="teacher-info">
+          <div class="teacher-name">${escapeHtml(t.nama)}</div>
+          <div class="teacher-meta">
+            ${t.jamMengajar} jam/minggu
+            <span class="hours-badge">${t.jamMengajar} JAM</span>
+          </div>
+        </div>
+        <div class="teacher-actions">
+          <button class="btn btn-ghost btn-icon btn-sm" data-action="edit" data-nama="${escapeHtml(t.nama)}" title="Edit">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/>
+              <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/>
+            </svg>
+          </button>
+          <button class="btn btn-danger btn-icon btn-sm" data-action="delete" data-nama="${escapeHtml(t.nama)}" title="Hapus">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="3 6 5 6 21 6"/>
+              <path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/>
+            </svg>
+          </button>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function renderTodaySchedule() {
+  const today = getTodayName();
+  const todayItems = schedule.filter(s => s.hari === today);
+  const card = $('#todayCard');
+  const content = $('#todayScheduleContent');
+  
+  if (todayItems.length === 0 || !DAYS.includes(today)) {
+    card.style.display = 'none';
+    return;
+  }
+  
+  card.style.display = 'block';
+  const bySesi = {};
+  todayItems.forEach(i => {
+    if(!bySesi[i.sesi]) bySesi[i.sesi] = [];
+    bySesi[i.sesi].push(i.guru);
+  });
+  
+  let html = `<div style="margin-bottom:12px; font-size:13px; color:var(--text-muted);">Hari ini (<strong>${today}</strong>) yang bertugas piket:</div>`;
+  
+  Object.keys(bySesi).forEach(sesi => {
+    html += `<div class="today-row">
+      <span class="session-label" style="min-width:50px;">${sesi}</span>
+      ${bySesi[sesi].map(g => {
+        const color = getColorForName(g);
+        return `<span class="teacher-chip">
+          <span class="chip-avatar" style="background:${color}">${escapeHtml(getInitials(g))}</span>
+          ${escapeHtml(g)}
+        </span>`;
+      }).join('')}
+    </div>`;
+  });
+  
+  content.innerHTML = html;
+}
+
+function renderSchedule(scheduleData, days, sessions) {
+  const container = $('#scheduleContainer');
+
+  if (!scheduleData || scheduleData.length === 0) {
+    container.innerHTML = `
+      <div class="card">
+        <div class="empty-state">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="2"/>
+            <path d="M16 2v4M8 2v4M3 10h18"/>
+          </svg>
+          <h3>Jadwal belum dibuat</h3>
+          <p>Klik tombol "Generate Jadwal" untuk membagi tugas piket secara otomatis.</p>
+        </div>
+      </div>`;
+    return;
+  }
+
+  const byDay = {};
+  days.forEach(d => byDay[d] = []);
+  scheduleData.forEach(item => {
+    if (byDay[item.hari]) byDay[item.hari].push(item);
+  });
+
+  container.innerHTML = `
+    <div class="schedule-grid">
+      ${days.map((day, dIdx) => {
+        const dayItems = byDay[day] || [];
+        return `
+          <div class="day-card">
+            <div class="day-header">
+              <span>${day}</span>
+              <span class="day-num">Hari ${dIdx + 1}</span>
+            </div>
+            ${sessions.map((sess, sIdx) => {
+              const slot = dayItems.filter(i => i.sesi === sess);
+              const icon = sIdx === 0
+                ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>'
+                : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>';
+              if (slot.length === 0) {
+                return `
+                  <div class="session-row">
+                    <div class="session-label ${sIdx === 0 ? 'pagi' : 'siang'}">${icon} ${sess}</div>
+                    <div class="empty-slot">Belum diisi</div>
+                  </div>`;
+              }
+              return `
+                <div class="session-row">
+                  <div class="session-label ${sIdx === 0 ? 'pagi' : 'siang'}">${icon} ${sess}</div>
+                  ${slot.map(s => {
+                    const color = getColorForName(s.guru);
+                    return `
+                      <div class="teacher-chip">
+                        <span class="chip-avatar" style="background:${color}">${escapeHtml(getInitials(s.guru))}</span>
+                        ${escapeHtml(s.guru)}
+                      </div>`;
+                  }).join('')}
+                </div>`;
+            }).join('')}
+          </div>`;
+      }).join('')}
+    </div>`;
+}
+
+function renderDistribution(stats) {
+  const card = $('#distCard');
+  const list = $('#distList');
+  if (!stats || stats.length === 0) {
+    card.style.display = 'none';
+    return;
+  }
+  card.style.display = 'block';
+  const maxPiket = Math.max(...stats.map(s => s.jadwalPiket), 1);
+  list.innerHTML = stats.map(s => `
+    <div class="dist-row">
+      <div class="dist-name">${escapeHtml(s.nama)}</div>
+      <div class="dist-meta">
+        <span>${s.jamMengajar} jam</span>
+        <span>→</span>
+        <span>${s.jadwalPiket}× piket</span>
+      </div>
+      <div class="dist-bar-wrap">
+        <div class="dist-bar" style="width:${(s.jadwalPiket / maxPiket) * 100}%"></div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderDataSourceBadge() {
+  const badge = $('#dataSourceBadge');
+  const sub = $('#brandSub');
+  if (isSheetsConfigured()) {
+    badge.className = 'data-source-badge';
+    badge.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="6"/></svg> Google Sheets';
+    sub.textContent = 'Tersinkronisasi dengan Google Sheets';
+  } else {
+    badge.className = 'data-source-badge local';
+    badge.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="6"/></svg> LocalStorage';
+    sub.textContent = 'Mode lokal — konfigurasikan Sheets di ⚙️';
+  }
+}
+
+function updateLastGeneratedDisplay() {
+  const el = $('#lastGenerated');
+  if (lastGenerated) {
+    el.textContent = `Terakhir dibuat: ${formatDate(lastGenerated)}`;
+  } else {
+    el.textContent = 'Belum ada jadwal yang dibuat';
+  }
+}
+
+/* ============================================================
+   EVENT HANDLERS
+   ============================================================ */
+
+ $$('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    $$('.tab').forEach(t => t.classList.remove('active'));
+    $$('.view').forEach(v => v.classList.remove('active'));
+    tab.classList.add('active');
+    $(`#view-${tab.dataset.tab}`).classList.add('active');
+  });
+});
+
+ $('#addTeacherForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const nama = $('#inputNama').value.trim();
+  const jam = parseInt($('#inputJam').value);
+  if (!nama || isNaN(jam) || jam < 0) {
+    toast('Lengkapi nama dan jam mengajar dengan benar', 'error');
+    return;
+  }
+  if (teachers.some(t => t.nama.toLowerCase() === nama.toLowerCase())) {
+    toast('Nama guru sudah ada', 'error');
+    return;
+  }
+  const btn = e.target.querySelector('button[type="submit"]');
+  const original = btn.innerHTML;
+  btn.innerHTML = '<span class="inline-loading"></span> Menyimpan';
+  btn.disabled = true;
+  try {
+    await apiAddTeacher({ nama, jamMengajar: jam });
+    teachers = await fetchTeachers();
+    renderTeacherList();
+    renderStats();
+    toast(`Guru "${nama}" berhasil ditambahkan`, 'success');
+    e.target.reset();
+    $('#inputNama').focus();
+  } catch (err) {
+    console.error(err);
+    toast('Gagal menambah guru: ' + err.message, 'error');
+  } finally {
+    btn.innerHTML = original;
+    btn.disabled = false;
+  }
+});
+
+ $('#teacherList').addEventListener('click', async (e) => {
+  const btn = e.target.closest('button[data-action]');
+  if (!btn) return;
+  const action = btn.dataset.action;
+  const nama = btn.dataset.nama;
+
+  if (action === 'edit') {
+    const t = teachers.find(x => x.nama === nama);
+    if (!t) return;
+    editingTeacher = nama;
+    $('#editNama').value = t.nama;
+    $('#editJam').value = t.jamMengajar;
+    $('#editModal').classList.add('show');
+    setTimeout(() => $('#editNama').focus(), 100);
+  }
+
+  if (action === 'delete') {
+    if (!confirm(`Hapus guru "${nama}"? Tindakan ini tidak bisa dibatalkan.`)) return;
+    const original = btn.innerHTML;
+    btn.innerHTML = '<span class="inline-loading"></span>';
+    btn.disabled = true;
+    try {
+      await apiDeleteTeacher(nama);
+      teachers = await fetchTeachers();
+      renderTeacherList();
+      renderStats();
+      toast(`Guru "${nama}" dihapus`, 'success');
+    } catch (err) {
+      toast('Gagal menghapus: ' + err.message, 'error');
+      btn.innerHTML = original;
+      btn.disabled = false;
+    }
+  }
+});
+
+ $('#editCancel').addEventListener('click', () => {
+  $('#editModal').classList.remove('show');
+  editingTeacher = null;
+});
+ $('#editSave').addEventListener('click', async () => {
+  if (!editingTeacher) return;
+  const nama = $('#editNama').value.trim();
+  const jam = parseInt($('#editJam').value);
+  if (!nama || isNaN(jam) || jam < 0) {
+    toast('Data tidak valid', 'error');
+    return;
+  }
+  if (nama !== editingTeacher && teachers.some(t => t.nama.toLowerCase() === nama.toLowerCase())) {
+    toast('Nama guru sudah dipakai', 'error');
+    return;
+  }
+  const btn = $('#editSave');
+  const original = btn.innerHTML;
+  btn.innerHTML = '<span class="inline-loading"></span> Menyimpan';
+  btn.disabled = true;
+  try {
+    await apiUpdateTeacher(editingTeacher, { nama, jamMengajar: jam });
+    teachers = await fetchTeachers();
+    renderTeacherList();
+    renderStats();
+    toast('Perubahan tersimpan', 'success');
+    $('#editModal').classList.remove('show');
+    editingTeacher = null;
+  } catch (err) {
+    toast('Gagal menyimpan: ' + err.message, 'error');
+  } finally {
+    btn.innerHTML = original;
+    btn.disabled = false;
+  }
+});
+
+ $('#generateBtn').addEventListener('click', async () => {
+  if (teachers.length === 0) {
+    toast('Tambahkan minimal 1 guru terlebih dahulu', 'warning');
+    return;
+  }
+  const sesi = parseInt($('#inputSesi').value);
+  const perSession = parseInt($('#inputPicketPer').value);
+  const btn = $('#generateBtn');
+  const original = btn.innerHTML;
+  btn.innerHTML = '<span class="inline-loading"></span> Memproses...';
+  btn.disabled = true;
+  showLoading('Membagi jadwal piket secara adil...');
+  
+  await new Promise(r => setTimeout(r, 400));
+  
+  try {
+    const result = generateSchedule(teachers, sesi, perSession);
+    if (result.error) {
+      toast(result.error, 'warning');
+      hideLoading();
+      return;
+    }
+    schedule = result.schedule;
+    lastGenerated = new Date().toISOString();
+    await apiSaveSchedule(schedule);
+    renderSchedule(schedule, result.days, result.sessions);
+    renderTodaySchedule();
+    renderDistribution(result.stats);
+    updateLastGeneratedDisplay();
+    toast(`Jadwal berhasil dibuat untuk ${teachers.length} guru`, 'success');
+  } catch (err) {
+    toast('Gagal membuat jadwal: ' + err.message, 'error');
+  } finally {
+    hideLoading();
+    btn.innerHTML = original;
+    btn.disabled = false;
+  }
+});
+
+ $('#exportCsvBtn').addEventListener('click', exportToCSV);
+ $('#shareBtn').addEventListener('click', shareWhatsApp);
+
+ $('#inputSesi').addEventListener('change', renderStats);
+ $('#inputPicketPer').addEventListener('change', renderStats);
+
+ $('#settingsBtn').addEventListener('click', () => {
+  $('#cfgUrl').value = config.appsScriptUrl;
+  $('#cfgSheetId').value = config.sheetId;
+  $('#cfgApiKey').value = config.apiKey;
+  $('#settingsModal').classList.add('show');
+});
+
+ $('#cfgSave').addEventListener('click', async () => {
+  config.appsScriptUrl = $('#cfgUrl').value.trim();
+  config.sheetId = $('#cfgSheetId').value.trim();
+  config.apiKey = $('#cfgApiKey').value.trim();
+  saveConfig();
+  $('#settingsModal').classList.remove('show');
+  showLoading('Memuat ulang data dari sumber baru...');
+  try {
+    teachers = await fetchTeachers();
+    schedule = await fetchSchedule();
+    renderDataSourceBadge();
+    renderTeacherList();
+    renderStats();
+    renderTodaySchedule();
+    if (schedule.length > 0) {
+      const sesi = parseInt($('#inputSesi').value);
+      renderSchedule(schedule, DAYS, SESSION_NAMES.slice(0, sesi));
+    }
+    toast('Konfigurasi tersimpan', 'success');
+  } catch (err) {
+    toast('Gagal memuat ulang: ' + err.message, 'error');
+  } finally {
+    hideLoading();
+  }
+});
+
+ $('#cfgClear').addEventListener('click', () => {
+  if (!confirm('Hapus konfigurasi? Akan kembali ke mode lokal.')) return;
+  config = { appsScriptUrl: '', sheetId: '', apiKey: '' };
+  saveConfig();
+  $('#cfgUrl').value = '';
+  $('#cfgSheetId').value = '';
+  $('#cfgApiKey').value = '';
+  $('#settingsModal').classList.remove('show');
+  loadAndRenderAll();
+});
+
+ $('#refreshBtn').addEventListener('click', async () => {
+  const btn = $('#refreshBtn');
+  const original = btn.innerHTML;
+  btn.innerHTML = '<span class="inline-loading"></span>';
+  await loadAndRenderAll();
+  btn.innerHTML = original;
+  toast('Data dimuat ulang', 'success');
+});
+
+ $$('.modal-overlay').forEach(m => {
+  m.addEventListener('click', (e) => {
+    if (e.target === m) m.classList.remove('show');
+  });
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    $$('.modal-overlay.show').forEach(m => m.classList.remove('show'));
+  }
+});
+
+/* ============================================================
+   LOAD ALL & INIT
+   ============================================================ */
+async function loadAndRenderAll() {
+  showLoading('Memuat data guru...');
+  try {
+    teachers = await fetchTeachers();
+    schedule = await fetchSchedule();
+    lastGenerated = localStorage.getItem(GENERATED_KEY) || null;
+    renderDataSourceBadge();
+    renderTeacherList();
+    renderStats();
+    renderTodaySchedule();
+    
+    if (schedule.length > 0) {
+      const sesi = parseInt($('#inputSesi').value);
+      renderSchedule(schedule, DAYS, SESSION_NAMES.slice(0, sesi));
+      const stats = {};
+      schedule.forEach(s => {
+        if (!stats[s.guru]) stats[s.guru] = { nama: s.guru, jamMengajar: 0, jadwalPiket: 0 };
+        stats[s.guru].jadwalPiket++;
+      });
+      teachers.forEach(t => {
+        if (stats[t.nama]) stats[t.nama].jamMengajar = t.jamMengajar;
+      });
+      renderDistribution(Object.values(stats));
+      
+      // In-app notification toast on load
+      const today = getTodayName();
+      const todayPiket = schedule.filter(s => s.hari === today);
+      if (todayPiket.length > 0) {
+        const names = [...new Set(todayPiket.map(p => p.guru))].join(', ');
+        setTimeout(() => toast(`📢 Pengingat: Piket hari ini - ${names}`, 'success', 5000), 800);
+      }
+    }
+    updateLastGeneratedDisplay();
+  } catch (err) {
+    console.error(err);
+    toast('Gagal memuat data: ' + err.message, 'error');
+  } finally {
+    hideLoading();
+  }
+}
+
+function seedIfEmpty() {
+  if (!isSheetsConfigured() && getLocalTeachers().length === 0) {
+    const seed = [
+      { nama: 'Budi Santoso, S.Pd.', jamMengajar: 24 },
+      { nama: 'Siti Aminah, M.Pd.', jamMengajar: 18 },
+      { nama: 'Ahmad Fauzi, S.Pd.', jamMengajar: 28 },
+      { nama: 'Dewi Lestari, S.Pd.', jamMengajar: 12 },
+      { nama: 'Rudi Hartono, M.Si.', jamMengajar: 22 },
+      { nama: 'Maya Sari, S.Pd.', jamMengajar: 16 },
+      { nama: 'Doni Pratama, S.Pd.', jamMengajar: 8 }
+    ];
+    saveLocalTeachers(seed);
+  }
+}
+
+/* ============================================================
+   PWA: MANIFEST
+   ============================================================ */
+function setupManifest() {
+  const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192">
+    <rect width="192" height="192" rx="40" fill="#0f766e"/>
+    <rect x="48" y="44" width="96" height="116" rx="10" fill="white"/>
+    <rect x="72" y="34" width="48" height="18" rx="5" fill="#134e4a"/>
+    <line x1="64" y1="82" x2="128" y2="82" stroke="#0f766e" stroke-width="7" stroke-linecap="round"/>
+    <line x1="64" y1="106" x2="128" y2="106" stroke="#0f766e" stroke-width="7" stroke-linecap="round"/>
+    <line x1="64" y1="130" x2="100" y2="130" stroke="#0f766e" stroke-width="7" stroke-linecap="round"/>
+  </svg>`;
+  const iconUrl = 'data:image/svg+xml;base64,' + btoa(iconSvg);
+
+  const manifest = {
+    name: 'Jadwal Piket Guru',
+    short_name: 'Piket Guru',
+    description: 'Aplikasi penjadwalan piket guru otomatis dan merata berdasarkan beban jam mengajar',
+    start_url: '.',
+    scope: '.',
+    display: 'standalone',
+    orientation: 'portrait',
+    background_color: '#f4f7f6',
+    theme_color: '#0f766e',
+    lang: 'id',
+    icons: [
+      { src: iconUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+      { src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+    ]
+  };
+
+  const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+  $('#manifest-link').setAttribute('href', URL.createObjectURL(blob));
+}
+
+/* ============================================================
+   PWA: SERVICE WORKER
+   ============================================================ */
+function setupServiceWorker() {
+  const swCode = `
+    const CACHE = 'piket-guru-v1';
+    const ASSETS = ['./', './index.html'];
+    self.addEventListener('install', e => {
+      e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).catch(()=>{}));
+      self.skipWaiting();
+    });
+    self.addEventListener('activate', e => {
+      e.waitUntil(caches.keys().then(keys =>
+        Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))
+      ));
+      self.clients.claim();
+    });
+    self.addEventListener('fetch', e => {
+      if (e.request.method !== 'GET') return;
+      const url = new URL(e.request.url);
+      if (url.hostname.includes('script.google.com') || url.hostname.includes('googleapis.com')) {
+        e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
+        return;
+      }
+      e.respondWith(
+        caches.match(e.request).then(cached =>
+          cached || fetch(e.request).then(resp => {
+            const copy = resp.clone();
+            caches.open(CACHE).then(c => c.put(e.request, copy)).catch(()=>{});
+            return resp;
+          }).catch(() => cached)
+        )
+      );
+    });
+  `;
+  
+  if ('serviceWorker' in navigator) {
+    try {
+      const blob = new Blob([swCode], { type: 'application/javascript' });
+      const swUrl = URL.createObjectURL(blob);
+      navigator.serviceWorker.register(swUrl)
+        .then(() => console.log('SW registered (blob)'))
+        .catch(err => console.warn('SW blob registration failed (normal di beberapa browser):', err.message));
+    } catch (e) {
+      console.warn('SW setup skipped:', e.message);
+    }
+  }
+}
+
+/* ============================================================
+   PWA: INSTALL PROMPT
+   ============================================================ */
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  $('#installBanner').classList.add('show');
+});
+
+ $('#installBtn').addEventListener('click', async () => {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  const { outcome } = await deferredPrompt.userChoice;
+  if (outcome === 'accepted') toast('Aplikasi terinstall', 'success');
+  deferredPrompt = null;
+  $('#installBanner').classList.remove('show');
+});
+
+ $('#installClose').addEventListener('click', () => {
+  $('#installBanner').classList.remove('show');
+});
+
+window.addEventListener('appinstalled', () => {
+  $('#installBanner').classList.remove('show');
+  toast('Aplikasi berhasil diinstall', 'success');
+});
+
+/* ============================================================
+   INIT
+   ============================================================ */
+async function init() {
+  loadConfig();
+  setupManifest();
+  setupServiceWorker();
+  seedIfEmpty();
+  await loadAndRenderAll();
+}
+
+init();
+</script>
+</body>
+</html>
